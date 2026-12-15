@@ -1,0 +1,117 @@
+# 软件工程实践一报告
+
+## 1. 开发环境
+
+- 开发语言：Java
+- JDK：17
+- 开发工具：IntelliJ IDEA
+- 版本管理：Git、GitHub
+- 个人仓库：https://github.com/mkx1205/world-of-zuul-1-template
+
+## 2. 原始工程运行记录
+
+通过运行 Main 类的 main 方法启动游戏。
+
+首次运行日期：2026.12.15
+
+### 手动检查结果
+
+| 输入 | 实际结果 | 是否符合预期 |
+| --- | --- | --- |
+| help | 显示帮助信息及 go、quit、help 命令 | 是 |
+| go | 提示 Go where? | 是 |
+| go north | 提示 There is no door!，仍在大学入口 | 是 |
+| go east | 进入 lecture theater，显示 west 出口 | 是 |
+| go west | 返回大学入口 | 是 |
+| hello | 提示 I don't know what you mean... | 是 |
+| quit | 显示告别信息，进程退出代码为 0 | 是 |
+
+本次检查验证了原程序的帮助、移动、错误输入处理和退出功能。
+这些检查属于手动功能检查，后续还需为改进功能编写单元测试。
+
+## 3. 原始工程结构分析
+
+### 3.1 启动与主控流程
+
+程序入口为 Main.main()。该方法创建 Game 对象，再调用 play() 启动游戏。
+
+Game 的构造方法调用 createRooms()，创建并连接 outside、theater、
+pub、lab、office 五个房间，将 outside 设为起点，并创建 Parser 对象。
+
+play() 首先输出欢迎信息，随后循环读取和处理命令。
+Parser.getCommand() 获取命令，processCommand() 根据命令调用对应方法。
+当命令处理结果为 true 时，循环结束。
+
+### 3.2 移动逻辑
+
+goRoom() 首先检查是否提供了方向参数。
+如果没有方向，则输出 Go where?。
+如果指定方向没有出口，则输出 There is no door!，当前位置不变。
+如果出口存在，则更新 currentRoom，并显示新房间信息。
+
+### 3.3 初步发现的改进点
+
+1. processCommand() 使用 if / else if 分派命令，
+   新增命令需要修改该方法，可考虑改进命令分派结构。
+2. quit() 的注释与实现不一致：
+   带参数时只输出 Quit what? 并继续游戏，没有进行退出确认。
+
+### 3.4 房间与出口设计
+
+Room 类保存房间描述 description，以及出口映射 exits。
+exits 使用 HashMap<String, Room>，以方向字符串为键，
+以相邻房间对象为值。
+
+setExit() 用于设置指定方向的出口；
+getExit() 用于查询相邻房间，没有对应出口时返回 null。
+
+出口连接是单向的，双向通行需要分别设置两个房间的出口。
+
+getLongDescription() 将房间描述与出口信息组合后返回，
+Game 可以直接使用该结果显示当前位置。
+出口表是私有字段，其他类通过方法访问，体现了封装。
+
+HashMap 不保证遍历顺序，因此出口显示顺序不应作为测试通过的条件。
+
+### 3.5 输入解析与命令识别
+
+Parser 使用 Scanner 读取控制台输入，再按空白拆分，
+最多提取命令词和一个参数。
+
+CommandWords 维护 go、quit、help 三个有效命令，
+通过 isCommand() 判断输入是否合法，并通过 showAll() 输出命令列表。
+
+合法输入被封装为 Command 对象。
+如果命令无法识别，Parser 将 Command 的命令词设为 null，
+Game 通过 Command.isUnknown() 判断并输出提示。
+
+当前命令识别区分大小写，第三个及之后的词会被忽略。
+
+### 3.6 原始工程类图
+
+```mermaid
+classDiagram
+    Main ..> Game : 创建并启动
+    Game --> Parser : 持有
+    Game --> Room : 保存当前位置
+    Game ..> Command : 处理
+    Parser --> CommandWords : 持有
+    Parser ..> Command : 创建
+    Room --> "0..*" Room : 出口连接
+```
+
+Main 是程序入口；Game 负责初始化和游戏主循环；
+Parser 读取并解析输入；CommandWords 管理有效命令；
+Command 保存命令词和参数；Room 保存房间描述及出口关系。
+
+## 4. 设计改进与功能扩充
+
+后续补充。
+
+## 5. 单元测试
+
+后续补充。
+
+## 6. 个人过程记录与总结
+
+后续补充。
