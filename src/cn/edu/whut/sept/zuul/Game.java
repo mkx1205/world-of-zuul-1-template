@@ -1,5 +1,8 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 /**
  * 该类是“World-of-Zuul”应用程序的主类。
  * 《World of Zuul》是一款简单的文本冒险游戏。用户可以在一些房间组成的迷宫中探险。
@@ -21,6 +24,9 @@ public class Game
 
     /** 玩家当前所在的房间，初始位置为大学入口。 */
     private Room currentRoom;
+
+    /** 成功移动前的位置历史，最近离开的房间位于栈顶。 */
+    private final Deque<Room> roomHistory = new ArrayDeque<>();
 
     /**
      * 创建游戏并初始化内部数据和解析器.
@@ -103,7 +109,7 @@ public class Game
      * @param command 待处理的游戏指令，由解析器从用户输入内容生成.
      * @return 如果执行的是游戏结束指令，则返回true，否则返回false.
      */
-    private boolean processCommand(Command command)
+    boolean processCommand(Command command)
     {
         boolean wantToQuit = false;
 
@@ -121,6 +127,9 @@ public class Game
         }
         else if (commandWord.equals("look")) {
             look(command);
+        }
+        else if (commandWord.equals("back")) {
+            back(command);
         }
         else if (commandWord.equals("quit")) {
             wantToQuit = quit(command);
@@ -167,9 +176,32 @@ public class Game
             System.out.println("There is no door!");
         }
         else {
+            roomHistory.push(currentRoom);
             currentRoom = nextRoom;
             System.out.println(currentRoom.getLongDescription());
         }
+    }
+
+    /**
+     * 沿移动历史返回上一个房间。
+     * 参数错误或没有历史时，当前位置和历史保持不变。
+     *
+     * @param command 回退命令，不接受第二个词
+     */
+    private void back(Command command)
+    {
+        if (command.hasSecondWord()) {
+            System.out.println("Please enter 'back' without a second word.");
+            return;
+        }
+
+        if (roomHistory.isEmpty()) {
+            System.out.println("There is no previous room.");
+            return;
+        }
+
+        currentRoom = roomHistory.pop();
+        System.out.println(currentRoom.getLongDescription());
     }
 
     /**
@@ -184,6 +216,16 @@ public class Game
             return;
         }
         System.out.println(currentRoom.getLongDescription());
+    }
+
+    /**
+     * 返回当前位置，供同包代码查询游戏状态。
+     *
+     * @return 玩家当前所在的房间
+     */
+    Room getCurrentRoom()
+    {
+        return currentRoom;
     }
 
     /**
