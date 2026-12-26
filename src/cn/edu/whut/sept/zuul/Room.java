@@ -3,32 +3,67 @@ package cn.edu.whut.sept.zuul;
 import java.util.Set;
 import java.util.HashMap;
 
+/**
+ * 表示游戏地图中的一个房间，保存房间描述和通往相邻房间的出口。
+ * 出口通过方向名称进行查询，每个方向最多对应一个相邻房间。
+ */
+
 public class Room
 {
+    /** 房间的位置或场景描述。 */
     private String description;
+
+    /** 方向名称与相邻房间的映射。 */
     private HashMap<String, Room> exits;
 
+    /**
+     * 创建一个尚未设置出口的房间。
+     *
+     * @param description 房间的位置或场景描述
+     */
     public Room(String description)
     {
         this.description = description;
         exits = new HashMap<>();
     }
 
+    /**
+     * 设置指定方向的出口；如果该方向已有出口，则替换原来的连接。
+     * 此操作只设置当前房间的出口，不会自动设置相邻房间的返回出口。
+     *
+     * @param direction 出口的方向名称，例如 "east"
+     * @param neighbor 该出口通往的相邻房间
+     */
     public void setExit(String direction, Room neighbor)
     {
         exits.put(direction, neighbor);
     }
 
+    /**
+     * 返回房间的简短描述。
+     *
+     * @return 房间描述
+     */
     public String getShortDescription()
     {
         return description;
     }
 
+    /**
+     * 返回包含房间描述和可用出口列表的完整信息。
+     *
+     * @return 用于显示当前位置的多行文本
+     */
     public String getLongDescription()
     {
         return "You are " + description + ".\n" + getExitString();
     }
 
+    /**
+     * 根据已设置的出口生成列表，方向的排列顺序不作保证。
+     *
+     * @return 以 "Exits:" 开头的出口信息
+     */
     private String getExitString()
     {
         String returnString = "Exits:";
@@ -39,6 +74,12 @@ public class Room
         return returnString;
     }
 
+    /**
+     * 查询指定方向通往的相邻房间。
+     *
+     * @param direction 要查询的方向名称
+     * @return 相邻房间；未设置该方向的出口时返回 null
+     */
     public Room getExit(String direction)
     {
         return exits.get(direction);
