@@ -4,6 +4,9 @@ import java.util.Set;
 import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Iterator;
+import java.util.Objects;
+
 /**
  * 表示游戏地图中的一个房间，保存房间描述和通往相邻房间的出口。
  * 出口通过方向名称进行查询，每个方向最多对应一个相邻房间。
@@ -128,6 +131,55 @@ public class Room
                     .append(" g)");
         }
         return result.toString();
+    }
+
+    /**
+     * 按名称查询房间内第一个匹配的物品，不移除物品。
+     *
+     * @param name 要查询的物品名称
+     * @return 匹配的物品；不存在时返回 null
+     */
+    public Item getItem(String name)
+    {
+        for (Item item : items) {
+            if (Objects.equals(name, item.getName())) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 按名称移除房间内第一个匹配的物品。
+     *
+     * @param name 要移除的物品名称
+     * @return 被移除的物品；不存在时返回 null
+     */
+    public Item removeItem(String name)
+    {
+        Iterator<Item> iterator = items.iterator();
+        while (iterator.hasNext()) {
+            Item item = iterator.next();
+            if (Objects.equals(name, item.getName())) {
+                iterator.remove();
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 计算房间内物品的总重量。
+     *
+     * @return 总重量，单位为克
+     */
+    public long getTotalWeight()
+    {
+        long total = 0;
+        for (Item item : items) {
+            total += item.getWeight();
+        }
+        return total;
     }
 }
 

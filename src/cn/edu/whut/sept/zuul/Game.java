@@ -22,8 +22,8 @@ public class Game
     /** 读取用户输入并解析命令的解析器。 */
     private Parser parser;
 
-    /** 玩家当前所在的房间，初始位置为大学入口。 */
-    private Room currentRoom;
+    /** 保存玩家位置、背包和负重上限的玩家对象。 */
+    private Player player;
 
     /** 成功移动前的位置历史，最近离开的房间位于栈顶。 */
     private final Deque<Room> roomHistory = new ArrayDeque<>();
@@ -70,7 +70,7 @@ public class Game
         outside.addItem(new Item("key", "一把旧钥匙", 50));
         lab.addItem(new Item("book", "一本编程书", 500));
 
-        currentRoom = outside;  // start game outside
+        player = new Player("Adventurer", outside, 600);
     }
 
     /**
@@ -101,7 +101,7 @@ public class Game
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println("Type 'help' if you need help.");
         System.out.println();
-        System.out.println(currentRoom.getLongDescription());
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -130,6 +130,15 @@ public class Game
         }
         else if (commandWord.equals("back")) {
             back(command);
+        }
+        else if (commandWord.equals("take")) {
+            take(command);
+        }
+        else if (commandWord.equals("drop")) {
+            drop(command);
+        }
+        else if (commandWord.equals("items")) {
+            items(command);
         }
         else if (commandWord.equals("quit")) {
             wantToQuit = quit(command);
@@ -170,15 +179,15 @@ public class Game
         String direction = command.getSecondWord();
 
         // Try to leave current room.
-        Room nextRoom = currentRoom.getExit(direction);
+        Room nextRoom = player.getCurrentRoom().getExit(direction);
 
         if (nextRoom == null) {
             System.out.println("There is no door!");
         }
         else {
-            roomHistory.push(currentRoom);
-            currentRoom = nextRoom;
-            System.out.println(currentRoom.getLongDescription());
+            roomHistory.push(player.getCurrentRoom());
+            player.setCurrentRoom(nextRoom);
+            System.out.println(player.getCurrentRoom().getLongDescription());
         }
     }
 
@@ -200,8 +209,8 @@ public class Game
             return;
         }
 
-        currentRoom = roomHistory.pop();
-        System.out.println(currentRoom.getLongDescription());
+        player.setCurrentRoom(roomHistory.pop());
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -215,7 +224,7 @@ public class Game
             System.out.println("Please enter 'look' without a second word.");
             return;
         }
-        System.out.println(currentRoom.getLongDescription());
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -225,7 +234,89 @@ public class Game
      */
     Room getCurrentRoom()
     {
-        return currentRoom;
+        return player.getCurrentRoom();
+    }
+
+    /**
+     * 返回当前玩家，供同包代码查询游戏状态。
+     *
+     * @return 当前玩家
+     */
+    Player getPlayer()
+    {
+        return player;
+    }
+
+    /**
+     * 拾取当前房间中的指定物品。
+     * 物品不存在或无法加入背包时，房间物品保持不变。
+     *
+     * @param command 包含物品名称的拾取命令
+     */
+    private void take(Command command)
+    {
+        if (!command.hasSecondWord()) {
+            System.out.println("Take what?");
+            return;
+        }
+
+        Room room = player.getCurrentRoom();
+        String name = command.getSecondWord();
+        Item item = room.getItem(name);
+
+        if (item == null) {
+            System.out.println("There is no such item in this room.");
+            return;
+        }
+
+        if (!player.addItem(item)) {
+            System.out.println("Cannot carry this item: weight limit exceeded "
+                    + "or item already carried.");
+            return;
+        }
+
+        room.removeItem(name);
+        System.out.println("Taken: " + item.getName());
+    }
+
+    /**
+     * 将背包中的指定物品放入当前房间。
+     *
+     * @param command 包含物品名称的丢弃命令
+     */
+    private void drop(Command command)
+    {
+        if (!command.hasSecondWord()) {
+            System.out.println("Drop what?");
+            return;
+        }
+
+        Item item = player.removeItem(command.getSecondWord());
+        if (item == null) {
+            System.out.println("You are not carrying that item.");
+            return;
+        }
+
+        player.getCurrentRoom().addItem(item);
+        System.out.println("Dropped: " + item.getName());
+    }
+
+    /**
+     * 显示当前房间物品及总重量、背包物品及负重信息。
+     *
+     * @param command 物品查看命令，不接受第二个词
+     */
+    private void items(Command command)
+    {
+        if (command.hasSecondWord()) {
+            System.out.println("Please enter 'items' without a second word.");
+            return;
+        }
+
+        Room room = player.getCurrentRoom();
+        System.out.println(room.getItemString());
+        System.out.println("Room weight: " + room.getTotalWeight() + " g");
+        System.out.println(player.getInventoryString());
     }
 
     /**
