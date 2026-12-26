@@ -61,3 +61,74 @@
 1. 以UML图表示的样例工程软件结构；
 2. 在所有源代码文件中完成源代码标注和扩充，并通过git提交到代码库；；
 3. 每位同学在项目根目录下创建一个名称为REPORT.md的文件（与README.md文件同级），以markdown语法格式编写本实训任务的报告，主要包含样例工程的代码结构分析（可以用UML类图及文字进行说明），以及自己改进的功能实现说明；
+
+## 个人扩充版本使用说明
+
+### 环境
+
+- JDK 17
+- IntelliJ IDEA，或已安装 Maven 的命令行环境
+- 首次加载 Maven 项目需要联网下载依赖
+
+### 在 IDEA 中运行
+
+1. 打开项目根目录，加载 pom.xml 为 Maven 项目。
+2. 将项目 SDK 设置为 JDK 17。
+3. 运行 cn.edu.whut.sept.zuul.Main 的 main 方法。
+
+### 执行测试
+
+在 IDEA 的 Maven 面板中双击“生命周期 → test”。
+
+已安装 Maven 时，也可以在项目根目录执行：
+
+```shell
+mvn test
+```
+
+### 使用命令行启动
+
+已安装 Maven 时，在项目根目录执行：
+
+```shell
+mvn compile
+java -cp target/classes cn.edu.whut.sept.zuul.Main
+```
+
+### 游戏命令
+
+| 命令 | 功能 |
+| --- | --- |
+| help | 显示帮助与有效命令 |
+| go 方向 | 沿出口移动 |
+| look | 查看当前房间、出口和物品 |
+| back | 沿成功移动的历史回退一步 |
+| take 物品名 | 拾取当前房间的物品 |
+| drop 物品名 | 将背包物品放入当前房间 |
+| items | 显示房间和背包物品及重量 |
+| quit | 退出游戏 |
+
+命令和物品名称区分大小写。
+当前解析器最多读取两个词，第三个及之后的词会被忽略。
+
+### 示例
+
+```text
+take map
+take key
+go south
+take book
+drop key
+take book
+items
+back
+quit
+```
+
+首次 take book 因超重失败；丢弃钥匙后可拾取书，
+此时背包重量恰好达到 600 克上限。
+
+### 测试与报告
+
+目前包含 5 个测试类，共 25 个测试。
+完整设计说明、验证记录与个人过程总结见 REPORT.md。
