@@ -59,6 +59,11 @@ public class Game
 
         office.setExit("west", lab);
 
+        // 设置房间初始物品，重量单位为克。
+        outside.addItem(new Item("map", "一张校园地图", 100));
+        outside.addItem(new Item("key", "一把旧钥匙", 50));
+        lab.addItem(new Item("book", "一本编程书", 500));
+
         currentRoom = outside;  // start game outside
     }
 
@@ -114,6 +119,9 @@ public class Game
         else if (commandWord.equals("go")) {
             goRoom(command);
         }
+        else if (commandWord.equals("look")) {
+            look(command);
+        }
         else if (commandWord.equals("quit")) {
             wantToQuit = quit(command);
         }
@@ -162,6 +170,20 @@ public class Game
             currentRoom = nextRoom;
             System.out.println(currentRoom.getLongDescription());
         }
+    }
+
+    /**
+     * 显示当前房间的描述、出口和物品，当前位置保持不变。
+     *
+     * @param command 查看命令，不接受第二个词
+     */
+    private void look(Command command)
+    {
+        if (command.hasSecondWord()) {
+            System.out.println("Please enter 'look' without a second word.");
+            return;
+        }
+        System.out.println(currentRoom.getLongDescription());
     }
 
     /**

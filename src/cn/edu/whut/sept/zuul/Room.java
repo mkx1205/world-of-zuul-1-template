@@ -2,7 +2,8 @@ package cn.edu.whut.sept.zuul;
 
 import java.util.Set;
 import java.util.HashMap;
-
+import java.util.ArrayList;
+import java.util.List;
 /**
  * 表示游戏地图中的一个房间，保存房间描述和通往相邻房间的出口。
  * 出口通过方向名称进行查询，每个方向最多对应一个相邻房间。
@@ -16,6 +17,9 @@ public class Room
     /** 方向名称与相邻房间的映射。 */
     private HashMap<String, Room> exits;
 
+    /** 当前房间内的物品。 */
+    private final List<Item> items;
+
     /**
      * 创建一个尚未设置出口的房间。
      *
@@ -25,6 +29,7 @@ public class Room
     {
         this.description = description;
         exits = new HashMap<>();
+        items = new ArrayList<>();
     }
 
     /**
@@ -50,13 +55,15 @@ public class Room
     }
 
     /**
-     * 返回包含房间描述和可用出口列表的完整信息。
+     * 返回包含房间描述、可用出口和物品列表的完整信息。
      *
      * @return 用于显示当前位置的多行文本
      */
     public String getLongDescription()
     {
-        return "You are " + description + ".\n" + getExitString();
+        return "You are " + description + ".\n"
+                + getExitString() + "\n"
+                + getItemString();
     }
 
     /**
@@ -83,6 +90,44 @@ public class Room
     public Room getExit(String direction)
     {
         return exits.get(direction);
+    }
+
+    /**
+     * 向当前房间添加一个物品。
+     *
+     * @param item 待添加的物品，不能为 null
+     * @throws IllegalArgumentException 物品为 null 时
+     */
+    public void addItem(Item item)
+    {
+        if (item == null) {
+            throw new IllegalArgumentException("物品不能为 null");
+        }
+        items.add(item);
+    }
+
+    /**
+     * 生成房间内的物品列表，包含名称、描述和重量。
+     *
+     * @return 物品信息；没有物品时返回空房间提示
+     */
+    public String getItemString()
+    {
+        if (items.isEmpty()) {
+            return "Items: none";
+        }
+
+        StringBuilder result = new StringBuilder("Items:");
+        for (Item item : items) {
+            result.append("\n- ")
+                    .append(item.getName())
+                    .append(": ")
+                    .append(item.getDescription())
+                    .append(" (")
+                    .append(item.getWeight())
+                    .append(" g)");
+        }
+        return result.toString();
     }
 }
 

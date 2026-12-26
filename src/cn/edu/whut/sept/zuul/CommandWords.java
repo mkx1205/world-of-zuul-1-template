@@ -8,7 +8,7 @@ public class CommandWords
 {
     /** 当前支持的命令词，同时用于合法性检查和帮助列表输出。 */
     private static final String[] validCommands = {
-            "go", "quit", "help"
+            "go", "quit", "help", "look"
     };
 
     /**
