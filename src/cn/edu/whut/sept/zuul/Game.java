@@ -2,6 +2,8 @@ package cn.edu.whut.sept.zuul;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * 该类是“World-of-Zuul”应用程序的主类。
@@ -28,13 +30,18 @@ public class Game
     /** 成功移动前的位置历史，最近离开的房间位于栈顶。 */
     private final Deque<Room> roomHistory = new ArrayDeque<>();
 
+    /** 命令词与处理器的对应关系，按注册顺序保存。 */
+    private final Map<String, CommandHandler> commandHandlers =
+            new LinkedHashMap<>();
+
     /**
      * 创建游戏并初始化内部数据和解析器.
      */
     public Game()
     {
         createRooms();
-        parser = new Parser();
+        registerCommands();
+        parser = new Parser(commandHandlers.keySet());
     }
 
     /**
@@ -111,42 +118,21 @@ public class Game
      */
     boolean processCommand(Command command)
     {
-        boolean wantToQuit = false;
-
-        if(command.isUnknown()) {
+        if (command.isUnknown()) {
             System.out.println("I don't know what you mean...");
             return false;
         }
 
-        String commandWord = command.getCommandWord();
-        if (commandWord.equals("help")) {
-            printHelp();
-        }
-        else if (commandWord.equals("go")) {
-            goRoom(command);
-        }
-        else if (commandWord.equals("look")) {
-            look(command);
-        }
-        else if (commandWord.equals("back")) {
-            back(command);
-        }
-        else if (commandWord.equals("take")) {
-            take(command);
-        }
-        else if (commandWord.equals("drop")) {
-            drop(command);
-        }
-        else if (commandWord.equals("items")) {
-            items(command);
-        }
-        else if (commandWord.equals("quit")) {
-            wantToQuit = quit(command);
-        }
-        // else command not recognised.
-        return wantToQuit;
-    }
+        CommandHandler handler =
+                commandHandlers.get(command.getCommandWord());
 
+        if (handler == null) {
+            System.out.println("I don't know what you mean...");
+            return false;
+        }
+
+        return handler.execute(command);
+    }
     // implementations of user commands:
 
     /**
@@ -317,6 +303,49 @@ public class Game
         System.out.println(room.getItemString());
         System.out.println("Room weight: " + room.getTotalWeight() + " g");
         System.out.println(player.getInventoryString());
+    }
+
+    /**
+     * 注册游戏支持的命令及对应处理器。
+     */
+    private void registerCommands()
+    {
+        commandHandlers.put("go", command -> {
+            goRoom(command);
+            return false;
+        });
+
+        commandHandlers.put("quit", this::quit);
+
+        commandHandlers.put("help", command -> {
+            printHelp();
+            return false;
+        });
+
+        commandHandlers.put("look", command -> {
+            look(command);
+            return false;
+        });
+
+        commandHandlers.put("back", command -> {
+            back(command);
+            return false;
+        });
+
+        commandHandlers.put("take", command -> {
+            take(command);
+            return false;
+        });
+
+        commandHandlers.put("drop", command -> {
+            drop(command);
+            return false;
+        });
+
+        commandHandlers.put("items", command -> {
+            items(command);
+            return false;
+        });
     }
 
     /**

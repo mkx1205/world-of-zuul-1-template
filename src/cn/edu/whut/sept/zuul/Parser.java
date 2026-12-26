@@ -1,6 +1,7 @@
 package cn.edu.whut.sept.zuul;
 
 import java.util.Scanner;
+import java.util.Collection;
 
 /**
  * 从控制台读取用户输入，并将输入解析为 Command 对象。
@@ -15,11 +16,13 @@ public class Parser
     private Scanner reader;
 
     /**
-     * 创建命令词管理对象和标准输入读取器。
+     * 根据已注册命令创建解析器，并初始化标准输入读取器。
+     *
+     * @param commandWords 已注册的命令词集合
      */
-    public Parser()
+    public Parser(Collection<String> commandWords)
     {
-        commands = new CommandWords();
+        commands = new CommandWords(commandWords);
         reader = new Scanner(System.in);
     }
 
